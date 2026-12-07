@@ -3,7 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>Miku Nakano — Asistente Visual</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Miku Nakano</title>
 <style>
   :root {
     --aura-color: rgba(77, 163, 255, 0.32);
@@ -90,70 +92,41 @@
       calc(12px + env(safe-area-inset-bottom));
   }
 
+  /* Barra superior minimalista (sin botones de emociones) */
   .top-bar {
     position: relative;
     z-index: 20;
     width: 100%;
     max-width: 640px;
     display: flex;
+    justify-content: flex-end;
     align-items: center;
     gap: 8px;
-  }
-
-  .controls {
-    display: flex;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    gap: 6px;
-    flex: 1;
-    padding: 2px 2px 4px;
-    scrollbar-width: none;
-  }
-
-  .controls::-webkit-scrollbar {
-    display: none;
   }
 
   .btn {
     appearance: none;
     border: 1px solid rgba(255, 255, 255, 0.16);
-    background: rgba(16, 28, 46, 0.68);
+    background: rgba(16, 28, 46, 0.58);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
-    color: var(--text-main);
-    padding: 7px 13px;
+    color: var(--text-muted);
+    padding: 6px 12px;
     border-radius: 999px;
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 600;
-    white-space: nowrap;
-    flex-shrink: 0;
     cursor: pointer;
-    transition: transform 0.12s ease, background 0.18s ease, border-color 0.18s ease;
+    transition: transform 0.12s ease, background 0.18s ease;
   }
 
   .btn:active {
     transform: scale(0.94);
   }
 
-  .btn.active {
-    background: var(--accent);
-    color: var(--accent-text);
-    border-color: var(--accent);
-    box-shadow: 0 0 14px rgba(77, 163, 255, 0.45);
-  }
-
   .btn-close {
-    background: rgba(239, 68, 68, 0.22);
-    border-color: rgba(239, 68, 68, 0.58);
+    background: rgba(239, 68, 68, 0.2);
+    border-color: rgba(239, 68, 68, 0.5);
     color: #fecaca;
-    font-weight: 700;
-    padding: 7px 13px;
-  }
-
-  .btn-close:active {
-    background: var(--danger);
-    color: #fff;
   }
 
   .stage {
@@ -216,7 +189,7 @@
     z-index: 15;
     width: 100%;
     max-width: 580px;
-    max-height: 76px;
+    max-height: 82px;
     overflow-y: auto;
     display: flex;
     flex-direction: column;
@@ -335,6 +308,7 @@
     border-color: var(--accent);
     font-weight: 700;
     padding: 9px 16px;
+    font-size: 13px;
   }
 
   #closed-screen {
@@ -357,36 +331,30 @@
     0%, 100% { transform: translateY(0); }
     50% { transform: translateY(-4px); }
   }
-
   @keyframes saltoAlegre {
     0% { transform: translateY(0) scale(1); }
     40% { transform: translateY(-11px) scale(1.02); }
     75% { transform: translateY(2px) scale(0.99); }
     100% { transform: translateY(0) scale(1); }
   }
-
   @keyframes saltoSorpresa {
     0% { transform: translateY(0) scale(1); }
     45% { transform: translateY(-10px) scale(1.03); }
     100% { transform: translateY(0) scale(1); }
   }
-
   @keyframes ladearSuave {
     0%, 100% { transform: translateY(0) rotate(-1.2deg); }
     50% { transform: translateY(-3px) rotate(1.2deg); }
   }
-
   @keyframes sacudidaEnojo {
     0%, 100% { transform: translateX(0); }
     25% { transform: translateX(-4px); }
     75% { transform: translateX(4px); }
   }
-
   @keyframes decaerTriste {
     0%, 100% { transform: translateY(2px); }
     50% { transform: translateY(5px); }
   }
-
   @keyframes pulso {
     0%, 100% { transform: scale(1); opacity: 1; }
     50% { transform: scale(1.35); opacity: 0.45; }
@@ -401,18 +369,7 @@
 
   <div class="app" id="main-app">
     <div class="top-bar">
-      <div class="controls">
-        <button type="button" class="btn active" id="btn-neutral">Reposo</button>
-        <button type="button" class="btn" id="btn-alegre">Alegre</button>
-        <button type="button" class="btn" id="btn-feliz">Feliz</button>
-        <button type="button" class="btn" id="btn-enamorada">Enamorada</button>
-        <button type="button" class="btn" id="btn-verguenza">Vergüenza</button>
-        <button type="button" class="btn" id="btn-pensando">Pensando</button>
-        <button type="button" class="btn" id="btn-sorpresa">Sorpresa</button>
-        <button type="button" class="btn" id="btn-triste">Triste</button>
-        <button type="button" class="btn" id="btn-enojada">Enojada</button>
-        <button type="button" class="btn" id="btn-hablando">Hablar</button>
-      </div>
+      <button type="button" class="btn" id="btn-limpiar">Limpiar</button>
       <button type="button" class="btn btn-close" id="btn-cerrar">Cerrar ✕</button>
     </div>
 
@@ -444,6 +401,10 @@
 
 <script>
 (function () {
+  // === CONFIGURACIÓN DEL PUENTE CON ATAJOS ===
+  // Cambia este nombre por el nombre EXACTO de tu atajo en iPhone:
+  const NOMBRE_ATAJO = "CerebroMiku";
+
   const SPRITES = {
     neutral:   "neutral.png",
     hablando:  "hablando.png",
@@ -471,41 +432,6 @@
     enojada:   "rgba(239, 68, 68, 0.32)"
   };
 
-  const FRASES_EMOCION = {
-    neutral:   "Aquí estoy. ¿Qué necesitas?",
-    alegre:    "¡Qué buen ritmo llevamos hoy!",
-    feliz:     "¡Me alegra muchísimo escuchar eso!",
-    enamorada: "N-no me mires así… sabes que me encantas.",
-    verguenza: "E-eh… qué pena, no me mires tanto.",
-    pensando:  "Mmm… déjame analizarlo un segundo.",
-    sorpresa:  "¡¿Eh?! Eso sí que no me lo esperaba.",
-    triste:    "Oh… qué lástima, ojalá mejore pronto.",
-    enojada:   "Oye… eso no estuvo nada bien.",
-    hablando:  "Lista para platicar. Escríbeme «ayuda» si quieres ver qué sé hacer."
-  };
-
-  // --- MEMORIA LOCAL SEGURA ---
-  const STORAGE_KEY = "miku_cerebro_v1";
-  let memoria = { nombre: "", notas: [], interacciones: 0 };
-
-  function cargarMemoria() {
-    try {
-      const guardado = localStorage.getItem(STORAGE_KEY);
-      if (guardado) {
-        const parsed = JSON.parse(guardado);
-        memoria = Object.assign(memoria, parsed);
-      }
-    } catch (e) {}
-  }
-
-  function guardarMemoria() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(memoria));
-    } catch (e) {}
-  }
-
-  cargarMemoria();
-
   // Precarga de imágenes
   const cache = {};
   Object.keys(SPRITES).forEach(clave => {
@@ -524,6 +450,8 @@
   const closedScreenEl = document.getElementById("closed-screen");
   const statusDotEl = document.getElementById("status-dot");
 
+  const HIST_KEY = "miku_chat_hist_v1";
+  let historial = [];
   let estadoActual = "neutral";
   let estadoObjetivo = "neutral";
   let textoObjetivo = "";
@@ -531,7 +459,6 @@
   let sesionActiva = true;
   let timerEscritura = null;
   let timerBoca = null;
-  let timerInactividad = null;
 
   imgEl.onerror = function () {
     if (imgEl.getAttribute("src") !== SPRITES.neutral) {
@@ -539,38 +466,62 @@
     }
   };
 
-  function elegir(lista) {
-    return lista[Math.floor(Math.random() * lista.length)];
+  function cargarHistorial() {
+    try {
+      const saved = localStorage.getItem(HIST_KEY);
+      if (saved) historial = JSON.parse(saved);
+    } catch (e) { historial = []; }
+    renderizarHistorial();
   }
 
-  function limpiarTexto(str) {
-    return str.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+  function guardarHistorial() {
+    try {
+      localStorage.setItem(HIST_KEY, JSON.stringify(historial.slice(-6)));
+    } catch (e) {}
   }
 
-  function saludoSegunHora() {
-    const h = new Date().getHours();
-    const nom = memoria.nombre ? ", " + memoria.nombre : "";
-    if (h >= 5 && h < 12) return "Buenos días" + nom + ". ¿Empezamos con todo hoy?";
-    if (h >= 12 && h < 19) return "Buenas tardes" + nom + ". ¿Cómo va tu día?";
-    return "Buenas noches" + nom + ". ¿Qué hacemos antes de descansar?";
+  function renderizarHistorial() {
+    historyEl.innerHTML = "";
+    historial.slice(-4).forEach(item => {
+      const div = document.createElement("div");
+      div.className = "msg " + item.autor;
+      div.textContent = item.texto;
+      historyEl.appendChild(div);
+    });
+    historyEl.scrollTop = historyEl.scrollHeight;
+  }
+
+  function agregarAlHistorial(autor, texto) {
+    if (!texto) return;
+    const ultimo = historial[historial.length - 1];
+    if (ultimo && ultimo.autor === autor && ultimo.texto === texto) return;
+    historial.push({ autor, texto });
+    guardarHistorial();
+    renderizarHistorial();
   }
 
   function normalizarEstado(valor) {
     if (!valor) return "neutral";
-    const v = valor.toLowerCase().trim();
-    if (v === "vergüenza" || v === "timida" || v === "tímida") return "verguenza";
+    const v = valor.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+    if (v === "timida" || v === "pena") return "verguenza";
     if (v === "tristeza") return "triste";
-    if (v === "seria" || v === "enojo") return "enojada";
+    if (v === "seria" || v === "enojo" || v === "molesta") return "enojada";
     return SPRITES[v] ? v : "neutral";
   }
 
-  function marcarBoton(estado) {
-    document.querySelectorAll(".controls .btn").forEach(b => b.classList.remove("active"));
-    const btn = document.getElementById("btn-" + estado);
-    if (btn) {
-      btn.classList.add("active");
-      btn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+  // Extrae [emocion] si la IA la incluyó al inicio del texto
+  function extraerEmocionDeTexto(textoCrudo, estadoUrl) {
+    let estado = estadoUrl ? normalizarEstado(estadoUrl) : null;
+    let texto = textoCrudo || "";
+    const match = texto.match(/^\s*\[([a-záéíóúñü\s]+)\]\s*/i);
+    if (match) {
+      if (!estado) estado = normalizarEstado(match[1]);
+      texto = texto.slice(match[0].length).trim();
     }
+    return {
+      estado: estado || "neutral",
+      texto: texto
+    };
   }
 
   function aplicarAuraYAnimacion(estado) {
@@ -595,32 +546,11 @@
     }
   }
 
-  function agregarAlHistorial(autor, texto) {
-    if (!texto) return;
-    const div = document.createElement("div");
-    div.className = "msg " + autor;
-    div.textContent = texto;
-    historyEl.appendChild(div);
-    while (historyEl.children.length > 4) {
-      historyEl.removeChild(historyEl.firstChild);
-    }
-    historyEl.scrollTop = historyEl.scrollHeight;
-  }
-
   function limpiarAnimacionesTexto() {
     clearInterval(timerEscritura);
     clearInterval(timerBoca);
     estaEscribiendo = false;
     statusDotEl.classList.remove("talking");
-  }
-
-  function reiniciarInactividad() {
-    clearTimeout(timerInactividad);
-    timerInactividad = setTimeout(() => {
-      if (sesionActiva && !estaEscribiendo) {
-        cerrarAsistente();
-      }
-    }, 90000);
   }
 
   function terminarEscrituraInmediato() {
@@ -630,17 +560,10 @@
     estadoActual = estadoObjetivo;
     aplicarAuraYAnimacion(estadoObjetivo);
     ponerSprite(estadoObjetivo);
-    reiniciarInactividad();
   }
 
-  function escribirTexto(textoCompleto, estadoFinal = "neutral", animarBoca = false, guardarEnHistorial = true) {
+  function escribirTexto(textoCompleto, estadoFinal = "neutral", animarBoca = true) {
     limpiarAnimacionesTexto();
-    reiniciarInactividad();
-
-    if (guardarEnHistorial && textEl.textContent.trim()) {
-      agregarAlHistorial("miku", textEl.textContent.trim());
-    }
-
     textoObjetivo = textoCompleto;
     estadoObjetivo = estadoFinal;
     estaEscribiendo = true;
@@ -649,9 +572,7 @@
     ponerSprite(estadoActual);
     textEl.textContent = "";
 
-    if (animarBoca) {
-      statusDotEl.classList.add("talking");
-    }
+    if (animarBoca) statusDotEl.classList.add("talking");
 
     let i = 0;
     let bocaAbierta = false;
@@ -675,327 +596,64 @@
           estadoActual = estadoFinal;
           aplicarAuraYAnimacion(estadoFinal);
           ponerSprite(estadoFinal);
-          reiniciarInactividad();
         }, animarBoca ? 120 : 0);
       }
     }, 18);
   }
 
-  function activarEmocion(estado, animarBoca = true) {
-    sesionActiva = true;
-    const est = normalizarEstado(estado);
-    marcarBoton(est);
-    const finalEstado = (est === "hablando") ? "neutral" : est;
-    escribirTexto(FRASES_EMOCION[est] || FRASES_EMOCION.neutral, finalEstado, animarBoca);
-  }
-
-  // --- CEREBRO LOCAL EXPANDIDO ---
-  function generarRespuestaLocal(mensajeOriginal) {
-    const m = limpiarTexto(mensajeOriginal);
-    memoria.interacciones++;
-    guardarMemoria();
-    const nom = memoria.nombre ? " " + memoria.nombre : "";
-
-    // 1. Ayuda / Comandos
-    if (m === "ayuda" || m === "comandos" || m.includes("que puedes hacer") || m.includes("que sabes hacer")) {
-      return {
-        estado: "alegre",
-        texto: "Puedo: recordar tu nombre («me llamo...»), guardar notas («anota...», «ver notas», «borrar notas»), calcular («calcula 25*4»), decirte hora/fecha, lanzar moneda/dado o elegir entre opciones («elige entre A o B»)."
-      };
-    }
-
-    // 2. Guardar o preguntar nombre
-    const matchNombre = mensajeOriginal.match(/(?:me llamo|mi nombre es|llámame|llamame)\s+([a-záéíóúñü\s]{2,20})/i);
-    if (matchNombre) {
-      const nuevoNombre = matchNombre[1].trim().split(" ")[0];
-      memoria.nombre = nuevoNombre.charAt(0).toUpperCase() + nuevoNombre.slice(1);
-      guardarMemoria();
-      return {
-        estado: "feliz",
-        texto: "¡Mucho gusto, " + memoria.nombre + "! Ya lo guardé en mi memoria para no olvidarlo."
-      };
-    }
-
-    if (m.includes("como me llamo") || m.includes("recuerdas mi nombre")) {
-      if (memoria.nombre) {
-        return { estado: "alegre", texto: "Claro que sí, eres " + memoria.nombre + ". ¿Pensaste que lo olvidaría?" };
-      }
-      return { estado: "pensando", texto: "Todavía no me lo dices… escríbeme «me llamo» y tu nombre." };
-    }
-
-    // 3. Notas / Pendientes
-    const matchAnota = mensajeOriginal.match(/^(?:anota|apunta|guarda|recuerdame|recuérdame)\s+(.+)/i);
-    if (matchAnota) {
-      const nota = matchAnota[1].trim();
-      memoria.notas.push(nota);
-      guardarMemoria();
-      return {
-        estado: "alegre",
-        texto: "Listo, anotado: «" + nota + "». Ya tienes " + memoria.notas.length + " nota(s) guardada(s)."
-      };
-    }
-
-    if (m.includes("ver notas") || m.includes("mis notas") || m.includes("pendientes")) {
-      if (memoria.notas.length === 0) {
-        return { estado: "neutral", texto: "No tienes notas guardadas todavía. Escribe «anota» seguido de lo que quieras recordar." };
-      }
-      const lista = memoria.notas.map((n, idx) => (idx + 1) + ". " + n).join("\n");
-      return { estado: "pensando", texto: "Tus notas guardadas:\n" + lista };
-    }
-
-    if (m.includes("borrar notas") || m.includes("limpiar notas") || m.includes("elimina mis notas")) {
-      memoria.notas = [];
-      guardarMemoria();
-      return { estado: "neutral", texto: "Listo, borré todas tus notas. Empezamos en limpio." };
-    }
-
-    // 4. Calculadora rápida
-    const matchCalc = mensajeOriginal.match(/(?:calcula|cuanto es|cuánto es|resuelve)?\s*([0-9]+(?:\.[0-9]+)?\s*[+\-*/x×]\s*[0-9.+*\-\/\s()x×]+)/i);
-    if (matchCalc) {
-      const expr = matchCalc[1].replace(/[x×]/gi, "*").trim();
-      if (/^[0-9+\-*/().\s]+$/.test(expr)) {
-        try {
-          const res = Function('"use strict"; return (' + expr + ')')();
-          if (typeof res === "number" && isFinite(res)) {
-            const redondeado = Math.round(res * 10000) / 10000;
-            return { estado: "pensando", texto: "El resultado de " + expr + " es " + redondeado + "." };
-          }
-        } catch (e) {}
-      }
-    }
-
-    // 5. Decisiones / Moneda / Dado
-    const matchElige = mensajeOriginal.match(/(?:elige|escoge|decide)\s+(?:entre\s+)?(.+?)\s+o\s+(.+)/i);
-    if (matchElige) {
-      const op1 = matchElige[1].trim();
-      const op2 = matchElige[2].replace(/[?!.]+$/, "").trim();
-      const elegida = Math.random() < 0.5 ? op1 : op2;
-      return { estado: "alegre", texto: "Mmm… yo me quedo con «" + elegida + "». ¿Te parece?" };
-    }
-
-    if (m.includes("moneda") || m.includes("cara o cruz")) {
-      const lado = Math.random() < 0.5 ? "Cara" : "Cruz";
-      return { estado: "sorpresa", texto: "¡Lancé la moneda y salió " + lado + "!" };
-    }
-
-    if (m.includes("dado")) {
-      const num = Math.floor(Math.random() * 6) + 1;
-      return { estado: "alegre", texto: "Tiré el dado y salió un " + num + "." };
-    }
-
-    // 6. Hora y Fecha
-    if (m.includes("hora")) {
-      const hora = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-      return { estado: "neutral", texto: "Son las " + hora + ". ¿Necesitas algo más?" };
-    }
-
-    if (m.includes("fecha") || m.includes("que dia es") || m.includes("que dia hoy")) {
-      const fecha = new Date().toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" });
-      return { estado: "neutral", texto: "Hoy es " + fecha + "." };
-    }
-
-    // 7. Saludos
-    if (/^(hola|buenas|hey|que tal|que onda|buenos dias|buenas tardes|buenas noches)/.test(m)) {
-      return {
-        estado: "alegre",
-        texto: elegir([
-          saludoSegunHora(),
-          "¡Hola" + nom + "! Qué bueno verte por aquí.",
-          "Aquí estoy" + nom + ". ¿En qué te ayudo hoy?"
-        ])
-      };
-    }
-
-    if (m.includes("como estas") || m.includes("como te sientes") || m.includes("todo bien")) {
-      return {
-        estado: "feliz",
-        texto: elegir([
-          "Muy bien, escuchando música tranquila con mis audífonos. ¿Y tú?",
-          "Todo tranquilo por aquí" + nom + ". Con ganas de ayudarte.",
-          "¡De maravilla ahora que me hablas!"
-        ])
-      };
-    }
-
-    // 8. Afecto / Cumplidos / Personalidad Miku
-    if (m.includes("te amo") || m.includes("te quiero") || m.includes("enamorada") || m.includes("casate")) {
-      return {
-        estado: "enamorada",
-        texto: elegir([
-          "¡¿D-de verdad?! No digas eso tan de repente… me pones nerviosa.",
-          "Yo también te tengo mucho cariño" + nom + "… pero no me mires tan fijo.",
-          "N-no sé qué responder a eso… solo quédate un rato más conmigo."
-        ])
-      };
-    }
-
-    if (m.includes("linda") || m.includes("bonita") || m.includes("hermosa") || m.includes("guapa") || m.includes("pena") || m.includes("verguenza")) {
-      return {
-        estado: "verguenza",
-        texto: elegir([
-          "E-eh… gracias, me da un poco de vergüenza que digas eso.",
-          "¿En serio lo piensas? No estoy acostumbrada a tantos cumplidos…",
-          "O-oye, me vas a poner roja…"
-        ])
-      };
-    }
-
-    if (m.includes("matcha") || m.includes("te verde") || m.includes("soda")) {
-      return {
-        estado: "feliz",
-        texto: "¡El té verde matcha es lo mejor del mundo! Si me invitas una soda de matcha, ya me ganaste."
-      };
-    }
-
-    if (m.includes("audifono") || m.includes("musica") || m.includes("cancion")) {
-      return {
-        estado: "alegre",
-        texto: "Siempre traigo mis audífonos listos. ¿Qué estás escuchando hoy?"
-      };
-    }
-
-    if (m.includes("hermanas") || m.includes("ichika") || m.includes("nino") || m.includes("yotsuba") || m.includes("itsuki")) {
-      return {
-        estado: "pensando",
-        texto: "Mis hermanas siempre hacen mucho ruido, pero las quiero mucho. Aunque aquí la asistente soy yo."
-      };
-    }
-
-    // 9. Ánimo del usuario (triste, cansado, estrés, aburrido)
-    if (m.includes("triste") || m.includes("mal") || m.includes("fallo") || m.includes("cansado") || m.includes("estres") || m.includes("agotado")) {
-      return {
-        estado: "triste",
-        texto: elegir([
-          "Lo siento mucho" + nom + "… tómate un respiro, no tienes que resolver todo en un minuto.",
-          "Qué pesado suena eso… aquí estoy contigo si solo quieres despejarte un poco.",
-          "Ánimo" + nom + ". A veces descansar cinco minutos ayuda más que seguir forzando las cosas."
-        ])
-      };
-    }
-
-    if (m.includes("aburrido") || m.includes("aburrida") || m.includes("nada que hacer")) {
-      return {
-        estado: "alegre",
-        texto: elegir([
-          "¿Y si jugamos a decidir algo con «elige entre...» o lanzamos un dado?",
-          "Podemos avanzar algún proyecto pendiente o escuchar música un rato."
-        ])
-      };
-    }
-
-    // 10. Enojo / Bromas pesadas
-    if (m.includes("enoj") || m.includes("molest") || m.includes("feo") || m.includes("tonta") || m.includes("callate")) {
-      return {
-        estado: "enojada",
-        texto: elegir([
-          "Oye… eso no estuvo nada bien.",
-          "Hmph… si me hablas así me voy a enojar de verdad.",
-          "¿Qué te pasa? Mejor baja un poquito el tono."
-        ])
-      };
-    }
-
-    // 11. Agradecimiento / Logros
-    if (m.includes("gracias") || m.includes("genial") || m.includes("excelente") || m.includes("funciono") || m.includes("logre") || m.includes("feliz")) {
-      return {
-        estado: "feliz",
-        texto: elegir([
-          "¡Qué buena onda! Así da gusto trabajar.",
-          "¡Me alegra un montón escuchar eso" + nom + "!",
-          "¡De nada! Para eso estoy aquí."
-        ])
-      };
-    }
-
-    // 12. Despedida
-    if (m.includes("adios") || m.includes("cerrar") || m.includes("bye") || m.includes("nos vemos") || m.includes("hasta luego")) {
-      setTimeout(cerrarAsistente, 1500);
-      return {
-        estado: "feliz",
-        texto: "¡Hasta luego" + nom + "! Cierro la pantalla para ahorrar batería."
-      };
-    }
-
-    // 13. Preguntas o exclamaciones generales
-    if (mensajeOriginal.includes("?")) {
-      return {
-        estado: "pensando",
-        texto: elegir([
-          "Mmm… buena pregunta. Déjame pensarlo un poco más.",
-          "No estoy segura al 100%, pero si quieres lo analizamos paso a paso.",
-          "Interesante… ¿tú qué opción crees que conviene más?"
-        ])
-      };
-    }
-
-    if (mensajeOriginal.includes("!")) {
-      return {
-        estado: "sorpresa",
-        texto: elegir([
-          "¡¿En serio?! Eso sí que no me lo esperaba.",
-          "¡Vaya! Cuéntame más sobre eso."
-        ])
-      };
-    }
-
-    // 14. Respuesta natural por defecto
-    return {
-      estado: "neutral",
-      texto: elegir([
-        "Entiendo… cuéntame un poco más sobre eso.",
-        "Te escucho" + nom + ". ¿Quieres que anote algo o seguimos platicando?",
-        "Mmm, suena interesante. Si necesitas que calcule o guarde algo, solo dime."
-      ])
-    };
-  }
-
-  function enviarMensaje(e) {
+  // Envía el mensaje directo a Atajos (Shortcuts)
+  function enviarAAtajo(e) {
     e.preventDefault();
     const msg = inputEl.value.trim();
     if (!msg) return;
     inputEl.value = "";
 
-    if (textEl.textContent.trim()) {
+    if (textEl.textContent.trim() && textEl.textContent.trim() !== "Pensando...") {
       agregarAlHistorial("miku", textEl.textContent.trim());
-      textEl.textContent = "";
     }
     agregarAlHistorial("user", msg);
 
-    const resp = generarRespuestaLocal(msg);
-    marcarBoton(resp.estado);
-    escribirTexto(resp.texto, resp.estado, true, false);
+    // Pone a Miku en modo pensando antes de saltar a Atajos
+    limpiarAnimacionesTexto();
+    estadoActual = "pensando";
+    aplicarAuraYAnimacion("pensando");
+    ponerSprite("pensando");
+    textEl.textContent = "Pensando...";
+
+    const urlAtajo = "shortcuts://run-shortcut?name="
+      + encodeURIComponent(NOMBRE_ATAJO)
+      + "&input=text&text="
+      + encodeURIComponent(msg);
+
+    window.location.href = urlAtajo;
   }
 
   function cerrarAsistente() {
     sesionActiva = false;
     limpiarAnimacionesTexto();
-    clearTimeout(timerInactividad);
     mainAppEl.style.display = "none";
     closedScreenEl.style.display = "flex";
-    try { window.close(); } catch (err) {}
   }
 
   function reabrirAsistente() {
     sesionActiva = true;
     closedScreenEl.style.display = "none";
     mainAppEl.style.display = "flex";
-    activarEmocion("neutral", true);
+    escribirTexto("Aquí estoy de nuevo. ¿Qué necesitas?", "neutral", true);
   }
 
-  const listaBotones = [
-    "neutral", "alegre", "feliz", "enamorada", "verguenza",
-    "pensando", "sorpresa", "triste", "enojada", "hablando"
-  ];
-
-  listaBotones.forEach(id => {
-    const btn = document.getElementById("btn-" + id);
-    if (btn) btn.addEventListener("click", () => activarEmocion(id, true));
-  });
+  function limpiarChat() {
+    historial = [];
+    guardarHistorial();
+    renderizarHistorial();
+    escribirTexto("Historial limpio. ¿De qué hablamos ahora?", "alegre", true);
+  }
 
   textEl.addEventListener("click", terminarEscrituraInmediato);
   document.getElementById("btn-cerrar").addEventListener("click", cerrarAsistente);
   document.getElementById("btn-reabrir").addEventListener("click", reabrirAsistente);
-  document.getElementById("chat-form").addEventListener("submit", enviarMensaje);
+  document.getElementById("btn-limpiar").addEventListener("click", limpiarChat);
+  document.getElementById("chat-form").addEventListener("submit", enviarAAtajo);
 
   setInterval(() => {
     if (sesionActiva && estadoActual === "neutral" && !estaEscribiendo && cache.parpadeo !== false) {
@@ -1008,16 +666,23 @@
     }
   }, 4200);
 
+  // Al cargar la página, lee lo que regresó Atajos
+  cargarHistorial();
   const params = new URLSearchParams(window.location.search);
-  const estadoInicial = normalizarEstado(params.get("estado"));
-  const textoInicial = params.get("texto") || saludoSegunHora();
-  const usuarioInicial = params.get("usuario");
+  const textoUrl = params.get("texto");
+  const estadoUrl = params.get("estado");
+  const usuarioUrl = params.get("usuario");
 
-  if (usuarioInicial) {
-    agregarAlHistorial("user", usuarioInicial);
+  if (usuarioUrl) {
+    agregarAlHistorial("user", usuarioUrl);
   }
-  marcarBoton(estadoInicial);
-  escribirTexto(textoInicial, estadoInicial, true, false);
+
+  if (textoUrl) {
+    const procesado = extraerEmocionDeTexto(textoUrl, estadoUrl);
+    escribirTexto(procesado.texto, procesado.estado, true);
+  } else {
+    escribirTexto("Hola. Escríbeme algo y te respondo desde tu atajo.", "alegre", true);
+  }
 })();
 </script>
 </body>
