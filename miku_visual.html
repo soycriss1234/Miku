@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Miku Nakano — Asistente Visual</title>
+<style>
+  :root {
+    --aura-color: rgba(77, 163, 255, 0.32);
+    --panel-bg: rgba(11, 19, 32, 0.78);
+    --panel-border: rgba(116, 185, 255, 0.42);
+    --accent: #4da3ff;
+    --accent-text: #06111d;
+    --danger: #ef4444;
+    --text-main: #f4f7fb;
+    --text-muted: #b6c6da;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    background: #08101c;
+    color: var(--text-main);
+  }
+
+  .bg-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 50% 34%, var(--aura-color) 0%, transparent 56%),
+      radial-gradient(circle at 18% 12%, rgba(99, 179, 237, 0.14) 0%, transparent 40%),
+      radial-gradient(circle at 82% 80%, rgba(56, 189, 248, 0.10) 0%, transparent 45%),
+      linear-gradient(180deg, #102038 0%, #0b1526 55%, #070d17 100%);
+    transition: background 0.5s ease;
+  }
+
+  .bg-grid {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0.16;
+    background-image:
+      linear-gradient(rgba(148, 197, 255, 0.14) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(148, 197, 255, 0.14) 1px, transparent 1px);
+    background-size: 36px 36px;
+    mask-image: radial-gradient(circle at 50% 42%, black 15%, transparent 78%);
+    -webkit-mask-image: radial-gradient(circle at 50% 42%, black 15%, transparent 78%);
+  }
+
+  .bg-glow {
+    position: fixed;
+    top: 16%;
+    left: 50%;
+    width: 320px;
+    height: 320px;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    background: var(--aura-color);
+    filter: blur(54px);
+    opacity: 0.65;
+    z-index: 1;
+    pointer-events: none;
+    transition: background 0.45s ease;
+  }
+
+  .app {
+    position: relative;
+    z-index: 5;
+    width: 100%;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    padding:
+      calc(10px + env(safe-area-inset-top))
+      12px
+      calc(12px + env(safe-area-inset-bottom));
+  }
+
+  .top-bar {
+    position: relative;
+    z-index: 20;
+    width: 100%;
+    max-width: 640px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    gap: 6px;
+    flex: 1;
+    padding: 2px 2px 4px;
+    scrollbar-width: none;
+  }
+
+  .controls::-webkit-scrollbar {
+    display: none;
+  }
+
+  .btn {
+    appearance: none;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(16, 28, 46, 0.68);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: var(--text-main);
+    padding: 7px 13px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: transform 0.12s ease, background 0.18s ease, border-color 0.18s ease;
+  }
+
+  .btn:active {
+    transform: scale(0.94);
+  }
+
+  .btn.active {
+    background: var(--accent);
+    color: var(--accent-text);
+    border-color: var(--accent);
+    box-shadow: 0 0 14px rgba(77, 163, 255, 0.45);
+  }
+
+  .btn-close {
+    background: rgba(239, 68, 68, 0.22);
+    border-color: rgba(239, 68, 68, 0.58);
+    color: #fecaca;
+    font-weight: 700;
+    padding: 7px 13px;
+  }
+
+  .btn-close:active {
+    background: var(--danger);
+    color: #fff;
+  }
+
+  .stage {
+    position: relative;
+    flex: 1;
+    width: 100%;
+    max-width: 460px;
+    min-height: 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    pointer-events: none;
+  }
+
+  .character-wrap {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    transform-origin: bottom center;
+    animation: respirar 4s ease-in-out infinite;
+  }
+
+  .character-wrap.anim-feliz,
+  .character-wrap.anim-alegre {
+    animation: respirar 3.2s ease-in-out infinite, saltoAlegre 0.5s ease-out 1;
+  }
+
+  .character-wrap.anim-sorpresa {
+    animation: respirar 4s ease-in-out infinite, saltoSorpresa 0.32s ease-out 1;
+  }
+
+  .character-wrap.anim-verguenza,
+  .character-wrap.anim-enamorada {
+    animation: ladearSuave 3.2s ease-in-out infinite;
+  }
+
+  .character-wrap.anim-enojada {
+    animation: sacudidaEnojo 0.26s ease-in-out 2, respirar 3.5s ease-in-out infinite;
+  }
+
+  .character-wrap.anim-triste {
+    animation: decaerTriste 4.5s ease-in-out infinite;
+  }
+
+  #miku-sprite {
+    max-width: 96%;
+    max-height: 98%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    object-position: bottom center;
+    filter: drop-shadow(0 16px 28px rgba(0, 0, 0, 0.52));
+  }
+
+  .chat-history {
+    position: relative;
+    z-index: 15;
+    width: 100%;
+    max-width: 580px;
+    max-height: 76px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-bottom: 14px;
+    padding: 0 4px;
+  }
+
+  .msg {
+    max-width: 84%;
+    padding: 6px 12px;
+    border-radius: 14px;
+    font-size: 13px;
+    line-height: 1.35;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .msg.user {
+    align-self: flex-end;
+    background: rgba(77, 163, 255, 0.26);
+    border: 1px solid rgba(77, 163, 255, 0.48);
+    color: #e0f2fe;
+  }
+
+  .msg.miku {
+    align-self: flex-start;
+    background: rgba(15, 23, 42, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: var(--text-muted);
+  }
+
+  .dialogue-box {
+    position: relative;
+    z-index: 15;
+    width: 100%;
+    max-width: 580px;
+    padding: 20px 16px 12px;
+    background: var(--panel-bg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1.5px solid var(--panel-border);
+    border-radius: 22px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.58);
+  }
+
+  .name-badge {
+    position: absolute;
+    top: -13px;
+    left: 16px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: linear-gradient(135deg, #6bb7ff, #3687e0);
+    color: var(--accent-text);
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    padding: 4px 14px;
+    border-radius: 999px;
+    box-shadow: 0 4px 14px rgba(54, 135, 224, 0.42);
+  }
+
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #064e3b;
+    opacity: 0.7;
+  }
+
+  .status-dot.talking {
+    background: #ffffff;
+    opacity: 1;
+    animation: pulso 0.6s ease-in-out infinite;
+  }
+
+  #dialogue-text {
+    font-size: 15.5px;
+    line-height: 1.45;
+    color: var(--text-main);
+    min-height: 3.1em;
+    white-space: pre-wrap;
+    margin-bottom: 10px;
+    cursor: pointer;
+  }
+
+  .chat-input-row {
+    display: flex;
+    gap: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    padding-top: 10px;
+  }
+
+  #chat-input {
+    flex: 1;
+    min-width: 0;
+    background: rgba(7, 13, 23, 0.78);
+    border: 1px solid rgba(116, 185, 255, 0.34);
+    border-radius: 999px;
+    padding: 9px 14px;
+    color: var(--text-main);
+    font-size: 15px;
+    outline: none;
+  }
+
+  #chat-input:focus {
+    border-color: var(--accent);
+  }
+
+  .btn-send {
+    background: var(--accent);
+    color: var(--accent-text);
+    border-color: var(--accent);
+    font-weight: 700;
+    padding: 9px 16px;
+  }
+
+  #closed-screen {
+    display: none;
+    position: relative;
+    z-index: 10;
+    height: 100dvh;
+    width: 100%;
+    background: #070d17;
+    color: var(--text-muted);
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    text-align: center;
+    padding: 20px;
+  }
+
+  @keyframes respirar {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
+  }
+
+  @keyframes saltoAlegre {
+    0% { transform: translateY(0) scale(1); }
+    40% { transform: translateY(-11px) scale(1.02); }
+    75% { transform: translateY(2px) scale(0.99); }
+    100% { transform: translateY(0) scale(1); }
+  }
+
+  @keyframes saltoSorpresa {
+    0% { transform: translateY(0) scale(1); }
+    45% { transform: translateY(-10px) scale(1.03); }
+    100% { transform: translateY(0) scale(1); }
+  }
+
+  @keyframes ladearSuave {
+    0%, 100% { transform: translateY(0) rotate(-1.2deg); }
+    50% { transform: translateY(-3px) rotate(1.2deg); }
+  }
+
+  @keyframes sacudidaEnojo {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-4px); }
+    75% { transform: translateX(4px); }
+  }
+
+  @keyframes decaerTriste {
+    0%, 100% { transform: translateY(2px); }
+    50% { transform: translateY(5px); }
+  }
+
+  @keyframes pulso {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.35); opacity: 0.45; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="bg-layer"></div>
+  <div class="bg-grid"></div>
+  <div class="bg-glow"></div>
+
+  <div class="app" id="main-app">
+    <div class="top-bar">
+      <div class="controls">
+        <button type="button" class="btn active" id="btn-neutral">Reposo</button>
+        <button type="button" class="btn" id="btn-alegre">Alegre</button>
+        <button type="button" class="btn" id="btn-feliz">Feliz</button>
+        <button type="button" class="btn" id="btn-enamorada">Enamorada</button>
+        <button type="button" class="btn" id="btn-verguenza">Vergüenza</button>
+        <button type="button" class="btn" id="btn-pensando">Pensando</button>
+        <button type="button" class="btn" id="btn-sorpresa">Sorpresa</button>
+        <button type="button" class="btn" id="btn-triste">Triste</button>
+        <button type="button" class="btn" id="btn-enojada">Enojada</button>
+        <button type="button" class="btn" id="btn-hablando">Hablar</button>
+      </div>
+      <button type="button" class="btn btn-close" id="btn-cerrar">Cerrar ✕</button>
+    </div>
+
+    <div class="stage">
+      <div class="character-wrap" id="char-wrap">
+        <img id="miku-sprite" src="neutral.png" alt="Miku Nakano">
+      </div>
+    </div>
+
+    <div class="chat-history" id="chat-history"></div>
+
+    <div class="dialogue-box">
+      <div class="name-badge">
+        <span class="status-dot" id="status-dot"></span>
+        <span>Miku Nakano</span>
+      </div>
+      <div id="dialogue-text"></div>
+      <form class="chat-input-row" id="chat-form">
+        <input id="chat-input" type="text" placeholder="Escríbele a Miku..." autocomplete="off">
+        <button type="submit" class="btn btn-send">Enviar</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="closed-screen">
+    <p>Sesión de Miku cerrada para ahorrar recursos.</p>
+    <button type="button" class="btn btn-send" id="btn-reabrir">Volver a abrir</button>
+  </div>
+
+<script>
+(function () {
+  const SPRITES = {
+    neutral:   "neutral.png",
+    hablando:  "hablando.png",
+    parpadeo:  "parpadeo.png",
+    alegre:    "alegre.png",
+    feliz:     "feliz.png",
+    enamorada: "enamorada.png",
+    verguenza: "vergüenza.png",
+    pensando:  "pensando.png",
+    sorpresa:  "sorpresa.png",
+    triste:    "triste.png",
+    enojada:   "enojada.png"
+  };
+
+  const AURA_POR_EMOCION = {
+    neutral:   "rgba(77, 163, 255, 0.32)",
+    hablando:  "rgba(77, 163, 255, 0.36)",
+    alegre:    "rgba(56, 189, 248, 0.38)",
+    feliz:     "rgba(250, 204, 21, 0.28)",
+    enamorada: "rgba(244, 114, 182, 0.38)",
+    verguenza: "rgba(251, 113, 133, 0.34)",
+    pensando:  "rgba(129, 140, 248, 0.32)",
+    sorpresa:  "rgba(96, 165, 250, 0.42)",
+    triste:    "rgba(59, 130, 246, 0.22)",
+    enojada:   "rgba(239, 68, 68, 0.32)"
+  };
+
+  const FRASES_EMOCION = {
+    neutral:   "Aquí estoy. ¿Qué necesitas?",
+    alegre:    "¡Qué buen ritmo llevamos hoy!",
+    feliz:     "¡Me alegra muchísimo escuchar eso!",
+    enamorada: "N-no me mires así… sabes que me encantas.",
+    verguenza: "E-eh… qué pena, no me mires tanto.",
+    pensando:  "Mmm… déjame analizarlo un segundo.",
+    sorpresa:  "¡¿Eh?! Eso sí que no me lo esperaba.",
+    triste:    "Oh… qué lástima, ojalá mejore pronto.",
+    enojada:   "Oye… eso no estuvo nada bien.",
+    hablando:  "Ya hablo más rápido y fluido. Cuando terminemos toca Cerrar."
+  };
+
+  const cache = {};
+  Object.keys(SPRITES).forEach(clave => {
+    const img = new Image();
+    img.src = SPRITES[clave];
+    img.onload = () => { cache[clave] = true; };
+    img.onerror = () => { cache[clave] = false; };
+  });
+
+  const imgEl = document.getElementById("miku-sprite");
+  const wrapEl = document.getElementById("char-wrap");
+  const textEl = document.getElementById("dialogue-text");
+  const historyEl = document.getElementById("chat-history");
+  const inputEl = document.getElementById("chat-input");
+  const mainAppEl = document.getElementById("main-app");
+  const closedScreenEl = document.getElementById("closed-screen");
+  const statusDotEl = document.getElementById("status-dot");
+
+  let estadoActual = "neutral";
+  let estadoObjetivo = "neutral";
+  let textoObjetivo = "";
+  let estaEscribiendo = false;
+  let sesionActiva = true;
+  let timerEscritura = null;
+  let timerBoca = null;
+  let timerInactividad = null;
+
+  imgEl.onerror = function () {
+    if (imgEl.getAttribute("src") !== SPRITES.neutral) {
+      imgEl.src = SPRITES.neutral;
+    }
+  };
+
+  function normalizarEstado(valor) {
+    if (!valor) return "neutral";
+    const v = valor.toLowerCase().trim();
+    if (v === "vergüenza" || v === "timida" || v === "tímida") return "verguenza";
+    if (v === "tristeza") return "triste";
+    if (v === "seria" || v === "enojo") return "enojada";
+    return SPRITES[v] ? v : "neutral";
+  }
+
+  function marcarBoton(estado) {
+    document.querySelectorAll(".controls .btn").forEach(b => b.classList.remove("active"));
+    const btn = document.getElementById("btn-" + estado);
+    if (btn) {
+      btn.classList.add("active");
+      btn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+    }
+  }
+
+  function aplicarAuraYAnimacion(estado) {
+    document.documentElement.style.setProperty(
+      "--aura-color",
+      AURA_POR_EMOCION[estado] || AURA_POR_EMOCION.neutral
+    );
+    wrapEl.classList.remove(
+      "anim-feliz", "anim-alegre", "anim-sorpresa",
+      "anim-verguenza", "anim-enamorada", "anim-enojada", "anim-triste"
+    );
+    if (["feliz", "alegre", "sorpresa", "verguenza", "enamorada", "enojada", "triste"].includes(estado)) {
+      wrapEl.classList.add("anim-" + estado);
+    }
+  }
+
+  function ponerSprite(estado) {
+    if (!sesionActiva) return;
+    const ruta = (cache[estado] === false) ? SPRITES.neutral : (SPRITES[estado] || SPRITES.neutral);
+    if (imgEl.getAttribute("src") !== ruta) {
+      imgEl.src = ruta;
+    }
+  }
+
+  function agregarAlHistorial(autor, texto) {
+    if (!texto) return;
+    const div = document.createElement("div");
+    div.className = "msg " + autor;
+    div.textContent = texto;
+    historyEl.appendChild(div);
+    while (historyEl.children.length > 4) {
+      historyEl.removeChild(historyEl.firstChild);
+    }
+    historyEl.scrollTop = historyEl.scrollHeight;
+  }
+
+  function limpiarAnimacionesTexto() {
+    clearInterval(timerEscritura);
+    clearInterval(timerBoca);
+    estaEscribiendo = false;
+    statusDotEl.classList.remove("talking");
+  }
+
+  function reiniciarInactividad() {
+    clearTimeout(timerInactividad);
+    timerInactividad = setTimeout(() => {
+      if (sesionActiva && !estaEscribiendo) {
+        cerrarAsistente();
+      }
+    }, 90000);
+  }
+
+  function terminarEscrituraInmediato() {
+    if (!estaEscribiendo) return;
+    limpiarAnimacionesTexto();
+    textEl.textContent = textoObjetivo;
+    estadoActual = estadoObjetivo;
+    aplicarAuraYAnimacion(estadoObjetivo);
+    ponerSprite(estadoObjetivo);
+    reiniciarInactividad();
+  }
+
+  function escribirTexto(textoCompleto, estadoFinal = "neutral", animarBoca = false, guardarEnHistorial = true) {
+    limpiarAnimacionesTexto();
+    reiniciarInactividad();
+
+    if (guardarEnHistorial && textEl.textContent.trim()) {
+      agregarAlHistorial("miku", textEl.textContent.trim());
+    }
+
+    textoObjetivo = textoCompleto;
+    estadoObjetivo = estadoFinal;
+    estaEscribiendo = true;
+    estadoActual = animarBoca ? "hablando" : estadoFinal;
+    aplicarAuraYAnimacion(animarBoca ? "neutral" : estadoFinal);
+    ponerSprite(estadoActual);
+    textEl.textContent = "";
+
+    if (animarBoca) {
+      statusDotEl.classList.add("talking");
+    }
+
+    let i = 0;
+    let bocaAbierta = false;
+
+    // Alterna SOLO entre neutral y hablando mientras habla
+    if (animarBoca) {
+      timerBoca = setInterval(() => {
+        if (!estaEscribiendo) return;
+        ponerSprite(bocaAbierta ? "hablando" : "neutral");
+        bocaAbierta = !bocaAbierta;
+      }, 145);
+    }
+
+    // Velocidad de texto rápida (18 ms por carácter)
+    timerEscritura = setInterval(() => {
+      if (i < textoCompleto.length) {
+        textEl.textContent += textoCompleto.charAt(i);
+        i++;
+      } else {
+        clearInterval(timerEscritura);
+        setTimeout(() => {
+          limpiarAnimacionesTexto();
+          estadoActual = estadoFinal;
+          aplicarAuraYAnimacion(estadoFinal);
+          ponerSprite(estadoFinal);
+          reiniciarInactividad();
+        }, animarBoca ? 120 : 0);
+      }
+    }, 18);
+  }
+
+  function activarEmocion(estado, animarBoca = true) {
+    sesionActiva = true;
+    const est = normalizarEstado(estado);
+    marcarBoton(est);
+    const finalEstado = (est === "hablando") ? "neutral" : est;
+    escribirTexto(FRASES_EMOCION[est] || FRASES_EMOCION.neutral, finalEstado, animarBoca);
+  }
+
+  function generarRespuestaLocal(mensaje) {
+    const m = mensaje.toLowerCase();
+    if (m.includes("hora")) {
+      const hora = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      return { estado: "neutral", texto: "Son las " + hora + ". ¿Necesitas algo más?" };
+    }
+    if (m.includes("recordatorio") || m.includes("alarma")) {
+      return { estado: "pensando", texto: "Para recordatorios solo te hablaré por voz sin abrir imagen." };
+    }
+    if (m.includes("te amo") || m.includes("te quiero") || m.includes("enamorada")) {
+      return { estado: "enamorada", texto: "¡¿D-de verdad?! No digas eso tan de repente…" };
+    }
+    if (m.includes("pena") || m.includes("vergüenza") || m.includes("verguenza") || m.includes("linda")) {
+      return { estado: "verguenza", texto: "E-eh… me da un poco de vergüenza que digas eso." };
+    }
+    if (m.includes("enoj") || m.includes("molest") || m.includes("feo")) {
+      return { estado: "enojada", texto: "Oye, no empieces con eso." };
+    }
+    if (m.includes("triste") || m.includes("mal") || m.includes("falló")) {
+      return { estado: "triste", texto: "Lo siento mucho… aquí estoy si quieres platicar." };
+    }
+    if (m.includes("genial") || m.includes("alegre") || m.includes("súper")) {
+      return { estado: "alegre", texto: "¡Qué buena onda! Así da gusto trabajar." };
+    }
+    if (m.includes("gracias") || m.includes("bien") || m.includes("feliz")) {
+      return { estado: "feliz", texto: "¡Me alegra un montón escuchar eso!" };
+    }
+    if (m.includes("adios") || m.includes("adiós") || m.includes("cerrar") || m.includes("bye")) {
+      setTimeout(cerrarAsistente, 1400);
+      return { estado: "feliz", texto: "¡Hasta luego! Cierro la pantalla para ahorrar batería." };
+    }
+    if (m.includes("?")) {
+      return { estado: "pensando", texto: "Mmm… déjame pensarlo un momento." };
+    }
+    if (m.includes("!")) {
+      return { estado: "sorpresa", texto: "¡¿En serio?! No me lo esperaba." };
+    }
+    return { estado: "neutral", texto: "Te escucho: «" + mensaje + "». ¿Seguimos o cerramos?" };
+  }
+
+  function enviarMensaje(e) {
+    e.preventDefault();
+    const msg = inputEl.value.trim();
+    if (!msg) return;
+    inputEl.value = "";
+
+    if (textEl.textContent.trim()) {
+      agregarAlHistorial("miku", textEl.textContent.trim());
+      textEl.textContent = "";
+    }
+    agregarAlHistorial("user", msg);
+
+    const resp = generarRespuestaLocal(msg);
+    marcarBoton(resp.estado);
+    escribirTexto(resp.texto, resp.estado, true, false);
+  }
+
+  function cerrarAsistente() {
+    sesionActiva = false;
+    limpiarAnimacionesTexto();
+    clearTimeout(timerInactividad);
+    mainAppEl.style.display = "none";
+    closedScreenEl.style.display = "flex";
+    try { window.close(); } catch (err) {}
+  }
+
+  function reabrirAsistente() {
+    sesionActiva = true;
+    closedScreenEl.style.display = "none";
+    mainAppEl.style.display = "flex";
+    activarEmocion("neutral", true);
+  }
+
+  const listaBotones = [
+    "neutral", "alegre", "feliz", "enamorada", "verguenza",
+    "pensando", "sorpresa", "triste", "enojada", "hablando"
+  ];
+
+  listaBotones.forEach(id => {
+    const btn = document.getElementById("btn-" + id);
+    if (btn) btn.addEventListener("click", () => activarEmocion(id, true));
+  });
+
+  textEl.addEventListener("click", terminarEscrituraInmediato);
+  document.getElementById("btn-cerrar").addEventListener("click", cerrarAsistente);
+  document.getElementById("btn-reabrir").addEventListener("click", reabrirAsistente);
+  document.getElementById("chat-form").addEventListener("submit", enviarMensaje);
+
+  setInterval(() => {
+    if (sesionActiva && estadoActual === "neutral" && !estaEscribiendo && cache.parpadeo !== false) {
+      ponerSprite("parpadeo");
+      setTimeout(() => {
+        if (sesionActiva && estadoActual === "neutral" && !estaEscribiendo) {
+          ponerSprite("neutral");
+        }
+      }, 150);
+    }
+  }, 4200);
+
+  const params = new URLSearchParams(window.location.search);
+  const estadoInicial = normalizarEstado(params.get("estado"));
+  const textoInicial = params.get("texto") || "Hola. Ya estoy lista con todas mis expresiones y el fondo nuevo.";
+  const usuarioInicial = params.get("usuario");
+
+  if (usuarioInicial) {
+    agregarAlHistorial("user", usuarioInicial);
+  }
+  marcarBoton(estadoInicial);
+  escribirTexto(textoInicial, estadoInicial, true, false);
+})();
+</script>
+</body>
+</html>
