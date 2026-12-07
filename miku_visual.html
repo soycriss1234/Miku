@@ -105,31 +105,70 @@
 
   .btn {
     appearance: none;
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    background: rgba(16, 28, 46, 0.62);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: 1px solid rgba(148, 197, 255, 0.22);
+    background: rgba(16, 28, 46, 0.65);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     color: var(--text-muted);
     padding: 7px 13px;
     border-radius: 999px;
     font-size: 12.5px;
     font-weight: 600;
     cursor: pointer;
-    transition: transform 0.12s ease, background 0.18s ease, border-color 0.18s ease;
+    transition: transform 0.12s ease, background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+  }
+
+  .btn:hover {
+    color: var(--text-main);
+    border-color: rgba(148, 197, 255, 0.45);
   }
 
   .btn:active { transform: scale(0.94); }
 
+  .btn svg {
+    width: 15px;
+    height: 15px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+  }
+
+  .btn-icon {
+    padding: 8px;
+    width: 36px;
+    height: 36px;
+  }
+
   .btn-close {
-    background: rgba(239, 68, 68, 0.2);
-    border-color: rgba(239, 68, 68, 0.5);
+    background: rgba(239, 68, 68, 0.18);
+    border-color: rgba(239, 68, 68, 0.45);
     color: #fecaca;
   }
 
+  .btn-close:hover {
+    background: rgba(239, 68, 68, 0.3);
+    border-color: rgba(239, 68, 68, 0.7);
+    color: #fff;
+  }
+
   .btn-mic {
-    padding: 9px 12px;
-    font-size: 15px;
+    width: 40px;
+    height: 40px;
+    padding: 0;
     color: var(--text-main);
+    flex-shrink: 0;
+  }
+
+  .btn-mic svg {
+    width: 17px;
+    height: 17px;
   }
 
   .btn-mic.listening {
@@ -287,6 +326,7 @@
 
   .chat-input-row {
     display: flex;
+    align-items: center;
     gap: 6px;
     border-top: 1px solid rgba(255, 255, 255, 0.1);
     padding-top: 10px;
@@ -295,10 +335,11 @@
   #chat-input {
     flex: 1;
     min-width: 0;
+    height: 40px;
     background: rgba(7, 13, 23, 0.78);
     border: 1px solid rgba(116, 185, 255, 0.34);
     border-radius: 999px;
-    padding: 9px 14px;
+    padding: 0 15px;
     color: var(--text-main);
     font-size: 15px;
     outline: none;
@@ -307,12 +348,18 @@
   #chat-input:focus { border-color: var(--accent); }
 
   .btn-send {
+    height: 40px;
     background: var(--accent);
     color: var(--accent-text);
     border-color: var(--accent);
     font-weight: 700;
-    padding: 9px 15px;
+    padding: 0 16px;
     font-size: 13px;
+  }
+
+  .btn-send:hover {
+    background: #6bb7ff;
+    color: var(--accent-text);
   }
 
   /* === TARJETA / MODAL DE AJUSTES === */
@@ -355,8 +402,21 @@
   }
 
   .settings-header h2 {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
     font-size: 16px;
     color: var(--text-main);
+  }
+
+  .settings-header h2 svg {
+    width: 18px;
+    height: 18px;
+    stroke: var(--accent);
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 
   .section-title {
@@ -408,6 +468,7 @@
 
   .key-row {
     display: flex;
+    align-items: center;
     gap: 6px;
   }
 
@@ -484,9 +545,17 @@
 
   <div class="app" id="main-app">
     <div class="top-bar">
-      <button type="button" class="btn" id="btn-ajustes">⚙️ Ajustes</button>
-      <button type="button" class="btn" id="btn-limpiar">Limpiar</button>
-      <button type="button" class="btn btn-close" id="btn-cerrar">Cerrar ✕</button>
+      <button type="button" class="btn" id="btn-ajustes" title="Configuración">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Ajustes</span>
+      </button>
+      <button type="button" class="btn" id="btn-limpiar" title="Limpiar historial">
+        <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+        <span>Limpiar</span>
+      </button>
+      <button type="button" class="btn btn-close btn-icon" id="btn-cerrar" title="Cerrar sesión">
+        <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
     </div>
 
     <div class="stage">
@@ -504,9 +573,14 @@
       </div>
       <div id="dialogue-text"></div>
       <form class="chat-input-row" id="chat-form">
-        <button type="button" class="btn btn-mic" id="btn-mic" title="Hablar por micrófono">🎙️</button>
+        <button type="button" class="btn btn-mic" id="btn-mic" title="Hablar por micrófono">
+          <svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+        </button>
         <input id="chat-input" type="text" placeholder="Escríbele a Miku..." autocomplete="off">
-        <button type="submit" class="btn btn-send">Enviar</button>
+        <button type="submit" class="btn btn-send" title="Enviar mensaje">
+          <span>Enviar</span>
+          <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        </button>
       </form>
     </div>
   </div>
@@ -515,8 +589,13 @@
   <div class="modal-backdrop" id="settings-modal">
     <div class="settings-card">
       <div class="settings-header">
-        <h2>⚙️ Configuración de Miku</h2>
-        <button type="button" class="btn" id="btn-cerrar-modal">✕</button>
+        <h2>
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Configuración de Miku</span>
+        </h2>
+        <button type="button" class="btn btn-icon" id="btn-cerrar-modal" title="Cerrar">
+          <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
       </div>
 
       <div class="section-title">Cerebro (IA Universal)</div>
@@ -542,7 +621,9 @@
         <label for="cfg-apikey">API Key (se guarda solo en este dispositivo)</label>
         <div class="key-row">
           <input id="cfg-apikey" type="password" placeholder="Pega tu API key aquí...">
-          <button type="button" class="btn" id="btn-toggle-key">👁️</button>
+          <button type="button" class="btn btn-icon" id="btn-toggle-key" title="Mostrar/Ocultar clave">
+            <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
         </div>
       </div>
 
@@ -721,10 +802,12 @@
   let estadoObjetivo = "neutral";
   let textoObjetivo = "";
   let estaEscribiendo = false;
+  let estaHablandoAudio = false;
   let sesionActiva = true;
   let timerEscritura = null;
   let timerBoca = null;
   let audioPlayer = new Audio();
+  let currentAudioUrl = null;
 
   imgEl.onerror = function () {
     if (imgEl.getAttribute("src") !== SPRITES.neutral) imgEl.src = SPRITES.neutral;
@@ -788,62 +871,91 @@
     if (imgEl.getAttribute("src") !== ruta) imgEl.src = ruta;
   }
 
-  function limpiarAnimacionesTexto() {
-    clearInterval(timerEscritura);
-    clearInterval(timerBoca);
-    estaEscribiendo = false;
-    statusDotEl.classList.remove("talking");
+  // === CONTROL SINCRONIZADO DE BOCA, TEXTO Y AUDIO ===
+  function iniciarAnimacionBoca() {
+    if (timerBoca) return;
+    let bocaAbierta = false;
+    estadoActual = "hablando";
+    statusDotEl.classList.add("talking");
+    ponerSprite("hablando");
+    timerBoca = setInterval(() => {
+      if (!estaEscribiendo && !estaHablandoAudio) {
+        detenerAnimacionBocaYFinalizar();
+        return;
+      }
+      bocaAbierta = !bocaAbierta;
+      ponerSprite(bocaAbierta ? "hablando" : "neutral");
+    }, 145);
   }
 
-  function terminarEscrituraInmediato() {
-    if (!estaEscribiendo) return;
-    limpiarAnimacionesTexto();
-    textEl.textContent = textoObjetivo;
+  function detenerAnimacionBocaYFinalizar() {
+    clearInterval(timerBoca);
+    timerBoca = null;
+    statusDotEl.classList.remove("talking");
     estadoActual = estadoObjetivo;
     aplicarAuraYAnimacion(estadoObjetivo);
     ponerSprite(estadoObjetivo);
   }
 
+  function detenerTodoAudioYTexto() {
+    clearInterval(timerEscritura);
+    clearInterval(timerBoca);
+    timerEscritura = null;
+    timerBoca = null;
+    estaEscribiendo = false;
+    estaHablandoAudio = false;
+    statusDotEl.classList.remove("talking");
+    try {
+      audioPlayer.pause();
+      audioPlayer.currentTime = 0;
+    } catch (e) {}
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  }
+
+  function verificarFinHabla() {
+    if (!estaEscribiendo && !estaHablandoAudio) {
+      detenerAnimacionBocaYFinalizar();
+    }
+  }
+
+  function terminarEscrituraInmediato() {
+    if (!estaEscribiendo) return;
+    clearInterval(timerEscritura);
+    timerEscritura = null;
+    estaEscribiendo = false;
+    textEl.textContent = textoObjetivo;
+    verificarFinHabla();
+  }
+
   function escribirTexto(textoCompleto, estadoFinal = "neutral", animarBoca = true) {
-    limpiarAnimacionesTexto();
+    clearInterval(timerEscritura);
     textoObjetivo = textoCompleto;
     estadoObjetivo = estadoFinal;
     estaEscribiendo = true;
-    estadoActual = animarBoca ? "hablando" : estadoFinal;
     aplicarAuraYAnimacion(animarBoca ? "neutral" : estadoFinal);
-    ponerSprite(estadoActual);
     textEl.textContent = "";
 
-    if (animarBoca) statusDotEl.classList.add("talking");
-
-    let i = 0;
-    let bocaAbierta = false;
-
     if (animarBoca) {
-      timerBoca = setInterval(() => {
-        if (!estaEscribiendo) return;
-        ponerSprite(bocaAbierta ? "hablando" : "neutral");
-        bocaAbierta = !bocaAbierta;
-      }, 145);
+      iniciarAnimacionBoca();
+    } else {
+      ponerSprite(estadoFinal);
     }
 
+    let i = 0;
     timerEscritura = setInterval(() => {
       if (i < textoCompleto.length) {
         textEl.textContent += textoCompleto.charAt(i);
         i++;
       } else {
         clearInterval(timerEscritura);
-        setTimeout(() => {
-          limpiarAnimacionesTexto();
-          estadoActual = estadoFinal;
-          aplicarAuraYAnimacion(estadoFinal);
-          ponerSprite(estadoFinal);
-        }, animarBoca ? 120 : 0);
+        timerEscritura = null;
+        estaEscribiendo = false;
+        setTimeout(verificarFinHabla, 120);
       }
-    }, 18);
+    }, 22);
   }
 
-  // === MOTOR DE VOZ (NAVEGADOR + FISH AUDIO) ===
+  // === MOTOR DE VOZ (PRE-CARGA FISH AUDIO + NAVEGADOR) ===
   function hablarNavegador(texto) {
     if (!("speechSynthesis" in window)) return;
     window.speechSynthesis.cancel();
@@ -851,51 +963,85 @@
     utter.lang = "es-ES";
     utter.rate = 1.02;
     utter.pitch = 1.1;
+    utter.onstart = () => {
+      estaHablandoAudio = true;
+      iniciarAnimacionBoca();
+    };
+    utter.onend = () => {
+      estaHablandoAudio = false;
+      verificarFinHabla();
+    };
+    utter.onerror = () => {
+      estaHablandoAudio = false;
+      verificarFinHabla();
+    };
     window.speechSynthesis.speak(utter);
   }
 
-  async function reproducirVoz(texto) {
-    if (config.voiceMode === "off" || !texto) return;
+  async function prepararAudioFish(texto) {
+    if (config.voiceMode !== "fish" || !config.fishKey || !config.fishUrl) {
+      return null;
+    }
+    try {
+      const bodyData = { text: texto, format: "mp3" };
+      if (config.fishId) bodyData.reference_id = config.fishId.trim();
 
-    if (config.voiceMode === "browser") {
-      hablarNavegador(texto);
+      const resp = await fetch(config.fishUrl.trim(), {
+        method: "POST",
+        headers: {
+          "Authorization": "Bearer " + config.fishKey.trim(),
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(bodyData)
+      });
+
+      if (!resp.ok) throw new Error("Fish Audio HTTP " + resp.status);
+      const blob = await resp.blob();
+      return URL.createObjectURL(blob);
+    } catch (err) {
+      console.warn("Fish Audio falló (posible CORS o clave), usando voz del navegador:", err);
+      return "FALLBACK_BROWSER";
+    }
+  }
+
+  function reproducirAudioListo(audioUrl, textoFallback) {
+    if (config.voiceMode === "off") return;
+
+    if (config.voiceMode === "browser" || audioUrl === "FALLBACK_BROWSER") {
+      hablarNavegador(textoFallback);
       return;
     }
 
-    if (config.voiceMode === "fish") {
-      if (!config.fishKey || !config.fishUrl) {
-        hablarNavegador(texto);
-        return;
+    if (audioUrl) {
+      if (currentAudioUrl) {
+        try { URL.revokeObjectURL(currentAudioUrl); } catch (e) {}
       }
-      try {
-        const bodyData = { text: texto, format: "mp3" };
-        if (config.fishId) bodyData.reference_id = config.fishId.trim();
+      currentAudioUrl = audioUrl;
+      audioPlayer.src = audioUrl;
+      estaHablandoAudio = true;
+      iniciarAnimacionBoca();
 
-        const resp = await fetch(config.fishUrl.trim(), {
-          method: "POST",
-          headers: {
-            "Authorization": "Bearer " + config.fishKey.trim(),
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify(bodyData)
-        });
+      audioPlayer.onended = () => {
+        estaHablandoAudio = false;
+        verificarFinHabla();
+      };
+      audioPlayer.onerror = () => {
+        estaHablandoAudio = false;
+        verificarFinHabla();
+      };
 
-        if (!resp.ok) throw new Error("Fish Audio HTTP " + resp.status);
-        const blob = await resp.blob();
-        const url = URL.createObjectURL(blob);
-        audioPlayer.src = url;
-        await audioPlayer.play();
-      } catch (err) {
-        console.warn("Fish Audio falló (posible CORS o clave), usando voz del navegador:", err);
-        hablarNavegador(texto);
-      }
+      audioPlayer.play().catch(err => {
+        console.warn("El navegador bloqueó el autoplay:", err);
+        estaHablandoAudio = false;
+        verificarFinHabla();
+      });
     }
   }
 
   // === CONEXIÓN UNIVERSAL A IA ===
   async function consultarIA(mensajeUsuario) {
     if (!config.apiKey.trim()) {
-      return "[pensando] Todavía no has pegado tu API Key. Toca el botón «⚙️ Ajustes» arriba para configurarme.";
+      return "[pensando] Todavía no has pegado tu API Key. Toca el botón «Ajustes» arriba para configurarme.";
     }
 
     const limite = Math.max(2, Math.min(20, parseInt(config.memory, 10) || 8));
@@ -930,7 +1076,6 @@
       }
       return data?.candidates?.[0]?.content?.parts?.[0]?.text || "[neutral] No recibí respuesta del modelo.";
     } else {
-      // Estándar OpenAI (ChatGPT, Groq, OpenRouter, DeepSeek, Custom)
       const endpoint = (config.endpoint || PROVIDER_DEFAULTS[config.provider]?.endpoint || "").trim();
       const modelo = (config.model || PROVIDER_DEFAULTS[config.provider]?.model || "gpt-4o-mini").trim();
 
@@ -966,14 +1111,16 @@
     if (!msg) return;
     inputEl.value = "";
 
-    // Desbloqueo suave de audio en iOS al tocar Enviar
+    detenerTodoAudioYTexto();
+
+    // Desbloqueo de audio en iOS dentro del toque del usuario
     if (config.voiceMode === "fish") {
       try { audioPlayer.load(); } catch (err) {}
     }
 
     agregarAlHistorial("user", msg);
 
-    limpiarAnimacionesTexto();
+    // Miku se queda pensando mientras cargan la IA y Fish Audio
     estadoActual = "pensando";
     aplicarAuraYAnimacion("pensando");
     ponerSprite("pensando");
@@ -982,9 +1129,18 @@
     try {
       const respuestaCruda = await consultarIA(msg);
       const { estado, texto } = extraerEmocion(respuestaCruda);
+
+      // Si usa Fish Audio, espera a que el audio cargue antes de mostrar el texto
+      let audioUrl = null;
+      if (config.voiceMode === "fish") {
+        audioUrl = await prepararAudioFish(texto);
+      }
+
       agregarAlHistorial("assistant", texto);
+
+      // Arrancan texto, boca y voz al mismo tiempo
       escribirTexto(texto, estado, true);
-      reproducirVoz(texto);
+      reproducirAudioListo(audioUrl, texto);
     } catch (err) {
       escribirTexto("Hubo un error con la API: " + err.message, "triste", true);
     }
@@ -1093,6 +1249,7 @@
   document.getElementById("btn-cancelar-cfg").addEventListener("click", cerrarAjustes);
 
   document.getElementById("btn-limpiar").addEventListener("click", () => {
+    detenerTodoAudioYTexto();
     historial = [];
     guardarHistorial();
     renderizarHistorial();
@@ -1101,8 +1258,7 @@
 
   document.getElementById("btn-cerrar").addEventListener("click", () => {
     sesionActiva = false;
-    limpiarAnimacionesTexto();
-    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    detenerTodoAudioYTexto();
     mainAppEl.style.display = "none";
     closedScreenEl.style.display = "flex";
   });
@@ -1119,10 +1275,10 @@
 
   // Parpadeo automático
   setInterval(() => {
-    if (sesionActiva && estadoActual === "neutral" && !estaEscribiendo && cache.parpadeo !== false) {
+    if (sesionActiva && estadoActual === "neutral" && !estaEscribiendo && !estaHablandoAudio && cache.parpadeo !== false) {
       ponerSprite("parpadeo");
       setTimeout(() => {
-        if (sesionActiva && estadoActual === "neutral" && !estaEscribiendo) {
+        if (sesionActiva && estadoActual === "neutral" && !estaEscribiendo && !estaHablandoAudio) {
           ponerSprite("neutral");
         }
       }, 150);
@@ -1133,7 +1289,7 @@
   cargarConfig();
   cargarHistorial();
   if (!config.apiKey) {
-    escribirTexto("¡Hola! Toca «⚙️ Ajustes» arriba para pegar tu API Key de Gemini (u otra IA) y empezar a platicar.", "alegre", true);
+    escribirTexto("¡Hola! Toca «Ajustes» arriba para pegar tu API Key de Gemini (u otra IA) y empezar a platicar.", "alegre", true);
   } else {
     escribirTexto("¡Hola! Ya estoy conectada y lista. ¿En qué te ayudo hoy?", "alegre", true);
   }
