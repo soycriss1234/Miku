@@ -9,7 +9,7 @@
 <style>
   :root {
     --aura-color: rgba(77, 163, 255, 0.32);
-    --panel-bg: rgba(11, 19, 32, 0.78);
+    --panel-bg: rgba(11, 19, 32, 0.80);
     --panel-border: rgba(116, 185, 255, 0.42);
     --accent: #4da3ff;
     --accent-text: #06111d;
@@ -92,7 +92,6 @@
       calc(12px + env(safe-area-inset-bottom));
   }
 
-  /* Barra superior minimalista (sin botones de emociones) */
   .top-bar {
     position: relative;
     z-index: 20;
@@ -107,26 +106,37 @@
   .btn {
     appearance: none;
     border: 1px solid rgba(255, 255, 255, 0.16);
-    background: rgba(16, 28, 46, 0.58);
+    background: rgba(16, 28, 46, 0.62);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
     color: var(--text-muted);
-    padding: 6px 12px;
+    padding: 7px 13px;
     border-radius: 999px;
-    font-size: 12px;
+    font-size: 12.5px;
     font-weight: 600;
     cursor: pointer;
-    transition: transform 0.12s ease, background 0.18s ease;
+    transition: transform 0.12s ease, background 0.18s ease, border-color 0.18s ease;
   }
 
-  .btn:active {
-    transform: scale(0.94);
-  }
+  .btn:active { transform: scale(0.94); }
 
   .btn-close {
     background: rgba(239, 68, 68, 0.2);
     border-color: rgba(239, 68, 68, 0.5);
     color: #fecaca;
+  }
+
+  .btn-mic {
+    padding: 9px 12px;
+    font-size: 15px;
+    color: var(--text-main);
+  }
+
+  .btn-mic.listening {
+    background: rgba(239, 68, 68, 0.35);
+    border-color: #ef4444;
+    color: #fff;
+    animation: pulso 0.8s ease-in-out infinite;
   }
 
   .stage {
@@ -156,20 +166,16 @@
   .character-wrap.anim-alegre {
     animation: respirar 3.2s ease-in-out infinite, saltoAlegre 0.5s ease-out 1;
   }
-
   .character-wrap.anim-sorpresa {
     animation: respirar 4s ease-in-out infinite, saltoSorpresa 0.32s ease-out 1;
   }
-
   .character-wrap.anim-verguenza,
   .character-wrap.anim-enamorada {
     animation: ladearSuave 3.2s ease-in-out infinite;
   }
-
   .character-wrap.anim-enojada {
     animation: sacudidaEnojo 0.26s ease-in-out 2, respirar 3.5s ease-in-out infinite;
   }
-
   .character-wrap.anim-triste {
     animation: decaerTriste 4.5s ease-in-out infinite;
   }
@@ -281,7 +287,7 @@
 
   .chat-input-row {
     display: flex;
-    gap: 8px;
+    gap: 6px;
     border-top: 1px solid rgba(255, 255, 255, 0.1);
     padding-top: 10px;
   }
@@ -298,17 +304,126 @@
     outline: none;
   }
 
-  #chat-input:focus {
-    border-color: var(--accent);
-  }
+  #chat-input:focus { border-color: var(--accent); }
 
   .btn-send {
     background: var(--accent);
     color: var(--accent-text);
     border-color: var(--accent);
     font-weight: 700;
-    padding: 9px 16px;
+    padding: 9px 15px;
     font-size: 13px;
+  }
+
+  /* === TARJETA / MODAL DE AJUSTES === */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: rgba(4, 9, 17, 0.76);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .modal-backdrop.open { display: flex; }
+
+  .settings-card {
+    width: 100%;
+    max-width: 460px;
+    max-height: 86dvh;
+    overflow-y: auto;
+    background: rgba(13, 23, 39, 0.96);
+    border: 1.5px solid var(--panel-border);
+    border-radius: 22px;
+    padding: 18px;
+    box-shadow: 0 24px 50px rgba(0, 0, 0, 0.7);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .settings-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    padding-bottom: 10px;
+  }
+
+  .settings-header h2 {
+    font-size: 16px;
+    color: var(--text-main);
+  }
+
+  .section-title {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--accent);
+    font-weight: 700;
+    margin-top: 4px;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .field label {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  .field input,
+  .field select,
+  .field textarea {
+    width: 100%;
+    background: rgba(7, 13, 23, 0.9);
+    border: 1px solid rgba(116, 185, 255, 0.3);
+    border-radius: 12px;
+    padding: 9px 12px;
+    color: var(--text-main);
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+  }
+
+  .field textarea {
+    min-height: 78px;
+    resize: vertical;
+    line-height: 1.4;
+  }
+
+  .field input:focus,
+  .field select:focus,
+  .field textarea:focus {
+    border-color: var(--accent);
+  }
+
+  .key-row {
+    display: flex;
+    gap: 6px;
+  }
+
+  .hint {
+    font-size: 11.5px;
+    color: #8ba3c0;
+    line-height: 1.35;
+  }
+
+  .settings-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 6px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    padding-top: 12px;
   }
 
   #closed-screen {
@@ -369,6 +484,7 @@
 
   <div class="app" id="main-app">
     <div class="top-bar">
+      <button type="button" class="btn" id="btn-ajustes">⚙️ Ajustes</button>
       <button type="button" class="btn" id="btn-limpiar">Limpiar</button>
       <button type="button" class="btn btn-close" id="btn-cerrar">Cerrar ✕</button>
     </div>
@@ -388,9 +504,95 @@
       </div>
       <div id="dialogue-text"></div>
       <form class="chat-input-row" id="chat-form">
+        <button type="button" class="btn btn-mic" id="btn-mic" title="Hablar por micrófono">🎙️</button>
         <input id="chat-input" type="text" placeholder="Escríbele a Miku..." autocomplete="off">
         <button type="submit" class="btn btn-send">Enviar</button>
       </form>
+    </div>
+  </div>
+
+  <!-- TARJETA DE AJUSTES (LOCAL EN TU DISPOSITIVO) -->
+  <div class="modal-backdrop" id="settings-modal">
+    <div class="settings-card">
+      <div class="settings-header">
+        <h2>⚙️ Configuración de Miku</h2>
+        <button type="button" class="btn" id="btn-cerrar-modal">✕</button>
+      </div>
+
+      <div class="section-title">Cerebro (IA Universal)</div>
+
+      <div class="field">
+        <label for="cfg-provider">Proveedor de IA</label>
+        <select id="cfg-provider">
+          <option value="gemini">Google Gemini (Recomendado)</option>
+          <option value="openai">OpenAI (ChatGPT)</option>
+          <option value="groq">Groq (Ultra rápido)</option>
+          <option value="openrouter">OpenRouter (Cualquier modelo)</option>
+          <option value="deepseek">DeepSeek</option>
+          <option value="custom">Personalizado (Compatible OpenAI)</option>
+        </select>
+      </div>
+
+      <div class="field" id="wrap-endpoint" style="display:none;">
+        <label for="cfg-endpoint">URL del Servidor (Endpoint)</label>
+        <input id="cfg-endpoint" type="url" placeholder="https://api.openai.com/v1/chat/completions">
+      </div>
+
+      <div class="field">
+        <label for="cfg-apikey">API Key (se guarda solo en este dispositivo)</label>
+        <div class="key-row">
+          <input id="cfg-apikey" type="password" placeholder="Pega tu API key aquí...">
+          <button type="button" class="btn" id="btn-toggle-key">👁️</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="cfg-model">Modelo</label>
+        <input id="cfg-model" type="text" placeholder="gemini-2.5-flash">
+      </div>
+
+      <div class="field">
+        <label for="cfg-personality">Personalidad / Instrucciones</label>
+        <textarea id="cfg-personality"></textarea>
+        <span class="hint">Las etiquetas de emociones ([feliz], [enamorada], etc.) se agregan automáticamente en secreto.</span>
+      </div>
+
+      <div class="field">
+        <label for="cfg-memory">Mensajes de memoria (contexto)</label>
+        <input id="cfg-memory" type="number" min="2" max="20" value="8">
+      </div>
+
+      <div class="section-title">Voz y Audio</div>
+
+      <div class="field">
+        <label for="cfg-voice-mode">Motor de Voz</label>
+        <select id="cfg-voice-mode">
+          <option value="off">Desactivado (Solo texto)</option>
+          <option value="browser">Voz del navegador (Gratis / Offline)</option>
+          <option value="fish">Fish Audio API</option>
+        </select>
+      </div>
+
+      <div id="wrap-fish" style="display:none; flex-direction:column; gap:10px;">
+        <div class="field">
+          <label for="cfg-fish-url">Servidor / Proxy de Fish Audio</label>
+          <input id="cfg-fish-url" type="url" placeholder="https://api.fish.audio/v1/tts">
+          <span class="hint">Si el navegador bloquea el servidor oficial por CORS, pega aquí la URL de tu proxy.</span>
+        </div>
+        <div class="field">
+          <label for="cfg-fish-key">Fish Audio API Key</label>
+          <input id="cfg-fish-key" type="password" placeholder="Pega tu clave de Fish Audio...">
+        </div>
+        <div class="field">
+          <label for="cfg-fish-id">Reference ID (ID de la voz)</label>
+          <input id="cfg-fish-id" type="text" placeholder="Ej. 7f92f8afb8ec43bf81429cc1c9199cb1">
+        </div>
+      </div>
+
+      <div class="settings-actions">
+        <button type="button" class="btn" id="btn-cancelar-cfg">Cancelar</button>
+        <button type="button" class="btn btn-send" id="btn-guardar-cfg">Guardar</button>
+      </div>
     </div>
   </div>
 
@@ -401,10 +603,6 @@
 
 <script>
 (function () {
-  // === CONFIGURACIÓN DEL PUENTE CON ATAJOS ===
-  // Cambia este nombre por el nombre EXACTO de tu atajo en iPhone:
-  const NOMBRE_ATAJO = "CerebroMiku";
-
   const SPRITES = {
     neutral:   "neutral.png",
     hablando:  "hablando.png",
@@ -432,39 +630,45 @@
     enojada:   "rgba(239, 68, 68, 0.32)"
   };
 
-  // Precarga de imágenes
-  const cache = {};
-  Object.keys(SPRITES).forEach(clave => {
-    const img = new Image();
-    img.src = SPRITES[clave];
-    img.onload = () => { cache[clave] = true; };
-    img.onerror = () => { cache[clave] = false; };
-  });
-
-  const imgEl = document.getElementById("miku-sprite");
-  const wrapEl = document.getElementById("char-wrap");
-  const textEl = document.getElementById("dialogue-text");
-  const historyEl = document.getElementById("chat-history");
-  const inputEl = document.getElementById("chat-input");
-  const mainAppEl = document.getElementById("main-app");
-  const closedScreenEl = document.getElementById("closed-screen");
-  const statusDotEl = document.getElementById("status-dot");
-
-  const HIST_KEY = "miku_chat_hist_v1";
-  let historial = [];
-  let estadoActual = "neutral";
-  let estadoObjetivo = "neutral";
-  let textoObjetivo = "";
-  let estaEscribiendo = false;
-  let sesionActiva = true;
-  let timerEscritura = null;
-  let timerBoca = null;
-
-  imgEl.onerror = function () {
-    if (imgEl.getAttribute("src") !== SPRITES.neutral) {
-      imgEl.src = SPRITES.neutral;
-    }
+  const PROVIDER_DEFAULTS = {
+    gemini:     { model: "gemini-2.5-flash", endpoint: "" },
+    openai:     { model: "gpt-4o-mini", endpoint: "https://api.openai.com/v1/chat/completions" },
+    groq:       { model: "llama-3.3-70b-versatile", endpoint: "https://api.groq.com/openai/v1/chat/completions" },
+    openrouter: { model: "google/gemini-2.0-flash-001", endpoint: "https://openrouter.ai/api/v1/chat/completions" },
+    deepseek:   { model: "deepseek-chat", endpoint: "https://api.deepseek.com/chat/completions" },
+    custom:     { model: "local-model", endpoint: "http://localhost:11434/v1/chat/completions" }
   };
+
+  const REGLA_EMOCIONES = "\n\nREGLA OBLIGATORIA DE FORMATO: Empieza SIEMPRE tu respuesta con exactamente una emoción entre corchetes elegida de esta lista: [neutral], [alegre], [feliz], [enamorada], [verguenza], [pensando], [sorpresa], [triste], [enojada]. Responde de forma natural, breve y directa sin usar asteriscos ni formato markdown.";
+
+  const CFG_KEY = "miku_universal_cfg_v1";
+  const HIST_KEY = "miku_universal_hist_v1";
+
+  let config = {
+    provider: "gemini",
+    endpoint: "",
+    apiKey: "",
+    model: "gemini-2.5-flash",
+    personality: "Eres Miku Nakano, una asistente personal tranquila, amable, un poco tímida pero muy inteligente y dedicada. Hablas en español natural, eres cercana y ayudas al usuario con sus proyectos y día a día.",
+    memory: 8,
+    voiceMode: "off",
+    fishUrl: "https://api.fish.audio/v1/tts",
+    fishKey: "",
+    fishId: ""
+  };
+
+  let historial = [];
+
+  function cargarConfig() {
+    try {
+      const saved = localStorage.getItem(CFG_KEY);
+      if (saved) config = Object.assign(config, JSON.parse(saved));
+    } catch (e) {}
+  }
+
+  function guardarConfig() {
+    try { localStorage.setItem(CFG_KEY, JSON.stringify(config)); } catch (e) {}
+  }
 
   function cargarHistorial() {
     try {
@@ -475,27 +679,71 @@
   }
 
   function guardarHistorial() {
-    try {
-      localStorage.setItem(HIST_KEY, JSON.stringify(historial.slice(-6)));
-    } catch (e) {}
+    try { localStorage.setItem(HIST_KEY, JSON.stringify(historial.slice(-20))); } catch (e) {}
   }
+
+  // Precarga de imágenes
+  const cache = {};
+  Object.keys(SPRITES).forEach(clave => {
+    const img = new Image();
+    img.src = SPRITES[clave];
+    img.onload = () => { cache[clave] = true; };
+    img.onerror = () => { cache[clave] = false; };
+  });
+
+  // Elementos DOM
+  const imgEl = document.getElementById("miku-sprite");
+  const wrapEl = document.getElementById("char-wrap");
+  const textEl = document.getElementById("dialogue-text");
+  const historyEl = document.getElementById("chat-history");
+  const inputEl = document.getElementById("chat-input");
+  const mainAppEl = document.getElementById("main-app");
+  const closedScreenEl = document.getElementById("closed-screen");
+  const statusDotEl = document.getElementById("status-dot");
+  const modalEl = document.getElementById("settings-modal");
+  const micBtn = document.getElementById("btn-mic");
+
+  // Controles de ajustes
+  const cfgProvider = document.getElementById("cfg-provider");
+  const wrapEndpoint = document.getElementById("wrap-endpoint");
+  const cfgEndpoint = document.getElementById("cfg-endpoint");
+  const cfgApiKey = document.getElementById("cfg-apikey");
+  const cfgModel = document.getElementById("cfg-model");
+  const cfgPersonality = document.getElementById("cfg-personality");
+  const cfgMemory = document.getElementById("cfg-memory");
+  const cfgVoiceMode = document.getElementById("cfg-voice-mode");
+  const wrapFish = document.getElementById("wrap-fish");
+  const cfgFishUrl = document.getElementById("cfg-fish-url");
+  const cfgFishKey = document.getElementById("cfg-fish-key");
+  const cfgFishId = document.getElementById("cfg-fish-id");
+
+  let estadoActual = "neutral";
+  let estadoObjetivo = "neutral";
+  let textoObjetivo = "";
+  let estaEscribiendo = false;
+  let sesionActiva = true;
+  let timerEscritura = null;
+  let timerBoca = null;
+  let audioPlayer = new Audio();
+
+  imgEl.onerror = function () {
+    if (imgEl.getAttribute("src") !== SPRITES.neutral) imgEl.src = SPRITES.neutral;
+  };
 
   function renderizarHistorial() {
     historyEl.innerHTML = "";
     historial.slice(-4).forEach(item => {
       const div = document.createElement("div");
-      div.className = "msg " + item.autor;
-      div.textContent = item.texto;
+      div.className = "msg " + (item.role === "user" ? "user" : "miku");
+      div.textContent = item.text;
       historyEl.appendChild(div);
     });
     historyEl.scrollTop = historyEl.scrollHeight;
   }
 
-  function agregarAlHistorial(autor, texto) {
-    if (!texto) return;
-    const ultimo = historial[historial.length - 1];
-    if (ultimo && ultimo.autor === autor && ultimo.texto === texto) return;
-    historial.push({ autor, texto });
+  function agregarAlHistorial(role, text) {
+    if (!text) return;
+    historial.push({ role, text });
     guardarHistorial();
     renderizarHistorial();
   }
@@ -509,19 +757,15 @@
     return SPRITES[v] ? v : "neutral";
   }
 
-  // Extrae [emocion] si la IA la incluyó al inicio del texto
-  function extraerEmocionDeTexto(textoCrudo, estadoUrl) {
-    let estado = estadoUrl ? normalizarEstado(estadoUrl) : null;
-    let texto = textoCrudo || "";
+  function extraerEmocion(textoCrudo) {
+    let estado = "neutral";
+    let texto = (textoCrudo || "").trim();
     const match = texto.match(/^\s*\[([a-záéíóúñü\s]+)\]\s*/i);
     if (match) {
-      if (!estado) estado = normalizarEstado(match[1]);
+      estado = normalizarEstado(match[1]);
       texto = texto.slice(match[0].length).trim();
     }
-    return {
-      estado: estado || "neutral",
-      texto: texto
-    };
+    return { estado, texto };
   }
 
   function aplicarAuraYAnimacion(estado) {
@@ -541,9 +785,7 @@
   function ponerSprite(estado) {
     if (!sesionActiva) return;
     const ruta = (cache[estado] === false) ? SPRITES.neutral : (SPRITES[estado] || SPRITES.neutral);
-    if (imgEl.getAttribute("src") !== ruta) {
-      imgEl.src = ruta;
-    }
+    if (imgEl.getAttribute("src") !== ruta) imgEl.src = ruta;
   }
 
   function limpiarAnimacionesTexto() {
@@ -601,60 +843,281 @@
     }, 18);
   }
 
-  // Envía el mensaje directo a Atajos (Shortcuts)
-  function enviarAAtajo(e) {
+  // === MOTOR DE VOZ (NAVEGADOR + FISH AUDIO) ===
+  function hablarNavegador(texto) {
+    if (!("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(texto);
+    utter.lang = "es-ES";
+    utter.rate = 1.02;
+    utter.pitch = 1.1;
+    window.speechSynthesis.speak(utter);
+  }
+
+  async function reproducirVoz(texto) {
+    if (config.voiceMode === "off" || !texto) return;
+
+    if (config.voiceMode === "browser") {
+      hablarNavegador(texto);
+      return;
+    }
+
+    if (config.voiceMode === "fish") {
+      if (!config.fishKey || !config.fishUrl) {
+        hablarNavegador(texto);
+        return;
+      }
+      try {
+        const bodyData = { text: texto, format: "mp3" };
+        if (config.fishId) bodyData.reference_id = config.fishId.trim();
+
+        const resp = await fetch(config.fishUrl.trim(), {
+          method: "POST",
+          headers: {
+            "Authorization": "Bearer " + config.fishKey.trim(),
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(bodyData)
+        });
+
+        if (!resp.ok) throw new Error("Fish Audio HTTP " + resp.status);
+        const blob = await resp.blob();
+        const url = URL.createObjectURL(blob);
+        audioPlayer.src = url;
+        await audioPlayer.play();
+      } catch (err) {
+        console.warn("Fish Audio falló (posible CORS o clave), usando voz del navegador:", err);
+        hablarNavegador(texto);
+      }
+    }
+  }
+
+  // === CONEXIÓN UNIVERSAL A IA ===
+  async function consultarIA(mensajeUsuario) {
+    if (!config.apiKey.trim()) {
+      return "[pensando] Todavía no has pegado tu API Key. Toca el botón «⚙️ Ajustes» arriba para configurarme.";
+    }
+
+    const limite = Math.max(2, Math.min(20, parseInt(config.memory, 10) || 8));
+    const contexto = historial.slice(-limite);
+    const systemPrompt = (config.personality || "").trim() + REGLA_EMOCIONES;
+
+    if (config.provider === "gemini") {
+      const modelo = (config.model || "gemini-2.5-flash").trim();
+      const url = "https://generativelanguage.googleapis.com/v1beta/models/"
+        + encodeURIComponent(modelo)
+        + ":generateContent?key="
+        + encodeURIComponent(config.apiKey.trim());
+
+      const contents = contexto.map(m => ({
+        role: m.role === "user" ? "user" : "model",
+        parts: [{ text: m.text }]
+      }));
+
+      const resp = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          contents: contents
+        })
+      });
+
+      const data = await resp.json();
+      if (!resp.ok) {
+        const msgErr = data?.error?.message || ("Error HTTP " + resp.status);
+        throw new Error(msgErr);
+      }
+      return data?.candidates?.[0]?.content?.parts?.[0]?.text || "[neutral] No recibí respuesta del modelo.";
+    } else {
+      // Estándar OpenAI (ChatGPT, Groq, OpenRouter, DeepSeek, Custom)
+      const endpoint = (config.endpoint || PROVIDER_DEFAULTS[config.provider]?.endpoint || "").trim();
+      const modelo = (config.model || PROVIDER_DEFAULTS[config.provider]?.model || "gpt-4o-mini").trim();
+
+      const messages = [{ role: "system", content: systemPrompt }];
+      contexto.forEach(m => {
+        messages.push({ role: m.role === "user" ? "user" : "assistant", content: m.text });
+      });
+
+      const resp = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + config.apiKey.trim()
+        },
+        body: JSON.stringify({
+          model: modelo,
+          messages: messages
+        })
+      });
+
+      const data = await resp.json();
+      if (!resp.ok) {
+        const msgErr = data?.error?.message || ("Error HTTP " + resp.status);
+        throw new Error(msgErr);
+      }
+      return data?.choices?.[0]?.message?.content || "[neutral] No recibí respuesta del modelo.";
+    }
+  }
+
+  async function enviarMensaje(e) {
     e.preventDefault();
     const msg = inputEl.value.trim();
     if (!msg) return;
     inputEl.value = "";
 
-    if (textEl.textContent.trim() && textEl.textContent.trim() !== "Pensando...") {
-      agregarAlHistorial("miku", textEl.textContent.trim());
+    // Desbloqueo suave de audio en iOS al tocar Enviar
+    if (config.voiceMode === "fish") {
+      try { audioPlayer.load(); } catch (err) {}
     }
+
     agregarAlHistorial("user", msg);
 
-    // Pone a Miku en modo pensando antes de saltar a Atajos
     limpiarAnimacionesTexto();
     estadoActual = "pensando";
     aplicarAuraYAnimacion("pensando");
     ponerSprite("pensando");
     textEl.textContent = "Pensando...";
 
-    const urlAtajo = "shortcuts://run-shortcut?name="
-      + encodeURIComponent(NOMBRE_ATAJO)
-      + "&input=text&text="
-      + encodeURIComponent(msg);
-
-    window.location.href = urlAtajo;
+    try {
+      const respuestaCruda = await consultarIA(msg);
+      const { estado, texto } = extraerEmocion(respuestaCruda);
+      agregarAlHistorial("assistant", texto);
+      escribirTexto(texto, estado, true);
+      reproducirVoz(texto);
+    } catch (err) {
+      escribirTexto("Hubo un error con la API: " + err.message, "triste", true);
+    }
   }
 
-  function cerrarAsistente() {
-    sesionActiva = false;
-    limpiarAnimacionesTexto();
-    mainAppEl.style.display = "none";
-    closedScreenEl.style.display = "flex";
+  // === MICRÓFONO (DICTADO POR VOZ) ===
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let recognition = null;
+  let escuchando = false;
+
+  if (SpeechRecognition) {
+    recognition = new SpeechRecognition();
+    recognition.lang = "es-MX";
+    recognition.interimResults = false;
+
+    recognition.onstart = () => {
+      escuchando = true;
+      micBtn.classList.add("listening");
+    };
+    recognition.onend = () => {
+      escuchando = false;
+      micBtn.classList.remove("listening");
+    };
+    recognition.onresult = (event) => {
+      const transcript = event.results[0][0].transcript;
+      if (transcript) {
+        inputEl.value = transcript;
+        document.getElementById("chat-form").requestSubmit();
+      }
+    };
+    recognition.onerror = () => {
+      escuchando = false;
+      micBtn.classList.remove("listening");
+    };
+  } else {
+    micBtn.style.display = "none";
   }
 
-  function reabrirAsistente() {
-    sesionActiva = true;
-    closedScreenEl.style.display = "none";
-    mainAppEl.style.display = "flex";
-    escribirTexto("Aquí estoy de nuevo. ¿Qué necesitas?", "neutral", true);
+  micBtn.addEventListener("click", () => {
+    if (!recognition) return;
+    if (escuchando) {
+      recognition.stop();
+    } else {
+      recognition.start();
+    }
+  });
+
+  // === LÓGICA DE LA TARJETA DE AJUSTES ===
+  function actualizarVisibilidadAjustes() {
+    wrapEndpoint.style.display = (cfgProvider.value === "gemini") ? "none" : "flex";
+    wrapFish.style.display = (cfgVoiceMode.value === "fish") ? "flex" : "none";
   }
 
-  function limpiarChat() {
+  function abrirAjustes() {
+    cfgProvider.value = config.provider;
+    cfgEndpoint.value = config.endpoint || PROVIDER_DEFAULTS[config.provider]?.endpoint || "";
+    cfgApiKey.value = config.apiKey;
+    cfgModel.value = config.model;
+    cfgPersonality.value = config.personality;
+    cfgMemory.value = config.memory;
+    cfgVoiceMode.value = config.voiceMode;
+    cfgFishUrl.value = config.fishUrl;
+    cfgFishKey.value = config.fishKey;
+    cfgFishId.value = config.fishId;
+    actualizarVisibilidadAjustes();
+    modalEl.classList.add("open");
+  }
+
+  function cerrarAjustes() {
+    modalEl.classList.remove("open");
+  }
+
+  cfgProvider.addEventListener("change", () => {
+    const def = PROVIDER_DEFAULTS[cfgProvider.value];
+    if (def) {
+      cfgModel.value = def.model;
+      cfgEndpoint.value = def.endpoint;
+    }
+    actualizarVisibilidadAjustes();
+  });
+
+  cfgVoiceMode.addEventListener("change", actualizarVisibilidadAjustes);
+
+  document.getElementById("btn-toggle-key").addEventListener("click", () => {
+    cfgApiKey.type = (cfgApiKey.type === "password") ? "text" : "password";
+  });
+
+  document.getElementById("btn-guardar-cfg").addEventListener("click", () => {
+    config.provider = cfgProvider.value;
+    config.endpoint = cfgEndpoint.value.trim();
+    config.apiKey = cfgApiKey.value.trim();
+    config.model = cfgModel.value.trim() || PROVIDER_DEFAULTS[config.provider].model;
+    config.personality = cfgPersonality.value.trim();
+    config.memory = parseInt(cfgMemory.value, 10) || 8;
+    config.voiceMode = cfgVoiceMode.value;
+    config.fishUrl = cfgFishUrl.value.trim() || "https://api.fish.audio/v1/tts";
+    config.fishKey = cfgFishKey.value.trim();
+    config.fishId = cfgFishId.value.trim();
+    guardarConfig();
+    cerrarAjustes();
+    escribirTexto("¡Ajustes guardados en este dispositivo! Ya estoy lista.", "feliz", true);
+  });
+
+  document.getElementById("btn-ajustes").addEventListener("click", abrirAjustes);
+  document.getElementById("btn-cerrar-modal").addEventListener("click", cerrarAjustes);
+  document.getElementById("btn-cancelar-cfg").addEventListener("click", cerrarAjustes);
+
+  document.getElementById("btn-limpiar").addEventListener("click", () => {
     historial = [];
     guardarHistorial();
     renderizarHistorial();
     escribirTexto("Historial limpio. ¿De qué hablamos ahora?", "alegre", true);
-  }
+  });
+
+  document.getElementById("btn-cerrar").addEventListener("click", () => {
+    sesionActiva = false;
+    limpiarAnimacionesTexto();
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    mainAppEl.style.display = "none";
+    closedScreenEl.style.display = "flex";
+  });
+
+  document.getElementById("btn-reabrir").addEventListener("click", () => {
+    sesionActiva = true;
+    closedScreenEl.style.display = "none";
+    mainAppEl.style.display = "flex";
+    escribirTexto("Aquí estoy de nuevo. ¿Qué necesitas?", "neutral", true);
+  });
 
   textEl.addEventListener("click", terminarEscrituraInmediato);
-  document.getElementById("btn-cerrar").addEventListener("click", cerrarAsistente);
-  document.getElementById("btn-reabrir").addEventListener("click", reabrirAsistente);
-  document.getElementById("btn-limpiar").addEventListener("click", limpiarChat);
-  document.getElementById("chat-form").addEventListener("submit", enviarAAtajo);
+  document.getElementById("chat-form").addEventListener("submit", enviarMensaje);
 
+  // Parpadeo automático
   setInterval(() => {
     if (sesionActiva && estadoActual === "neutral" && !estaEscribiendo && cache.parpadeo !== false) {
       ponerSprite("parpadeo");
@@ -666,22 +1129,13 @@
     }
   }, 4200);
 
-  // Al cargar la página, lee lo que regresó Atajos
+  // Inicio
+  cargarConfig();
   cargarHistorial();
-  const params = new URLSearchParams(window.location.search);
-  const textoUrl = params.get("texto");
-  const estadoUrl = params.get("estado");
-  const usuarioUrl = params.get("usuario");
-
-  if (usuarioUrl) {
-    agregarAlHistorial("user", usuarioUrl);
-  }
-
-  if (textoUrl) {
-    const procesado = extraerEmocionDeTexto(textoUrl, estadoUrl);
-    escribirTexto(procesado.texto, procesado.estado, true);
+  if (!config.apiKey) {
+    escribirTexto("¡Hola! Toca «⚙️ Ajustes» arriba para pegar tu API Key de Gemini (u otra IA) y empezar a platicar.", "alegre", true);
   } else {
-    escribirTexto("Hola. Escríbeme algo y te respondo desde tu atajo.", "alegre", true);
+    escribirTexto("¡Hola! Ya estoy conectada y lista. ¿En qué te ayudo hoy?", "alegre", true);
   }
 })();
 </script>
